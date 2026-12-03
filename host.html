@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AML Quiz — Instructor</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-role="host">
+<canvas id="bg-dots" aria-hidden="true"></canvas>
+
+<!-- ======================= HOST: LOGIN ======================= -->
+<section class="screen center" id="s-hostlogin">
+  <div class="card join">
+    <div class="brand"><div class="logo">AML</div><div><b>Instructor dashboard</b><div class="muted tiny">Host the quiz &amp; see live results</div></div></div>
+    <p class="idle-msg" id="h-idle"></p>
+    <div class="field" id="f-pin" style="margin-top:22px"><label for="h-pin">Host PIN</label><div class="inw pinw"><input id="h-pin" type="password" placeholder="Enter host PIN" autocomplete="off"><button type="button" class="eye" id="h-eye" title="Show PIN" aria-label="Show PIN"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="fmsg warn" id="h-caps"></div></div>
+    <button class="btn" id="h-login">Open dashboard</button>
+    <div class="err" id="h-err" role="status"></div>
+    <div class="foot-link"><a href="index.html">← Back to student join</a></div>
+  </div>
+</section>
+
+<!-- ======================= HOST: DASHBOARD ======================= -->
+<section class="screen" id="s-host">
+  <div class="hbar">
+    <div class="brand"><div class="logo">AML</div><div><b id="h-title">Module 1</b><div class="muted tiny" id="h-sub"></div></div></div>
+    <div class="code"><span>Session<br>code</span><b id="h-code">----</b></div>
+    <span class="pill" id="h-phase">Lobby</span>
+    <div class="actions">
+      <button class="btn ok" id="h-start"><i data-icon="play"></i>Start quiz</button>
+      <button class="btn bad" id="h-end" style="display:none"><i data-icon="stop"></i>End quiz</button>
+      <button class="btn ghost" id="h-pause" style="display:none" title="Stop / restart every student's timer">Pause all</button>
+      <button class="btn ghost" id="h-proj" title="Big-screen top-10 for the projector"><i data-icon="trophy"></i>Leaderboard</button>
+      <button class="btn ghost" id="h-xlsx"><i data-icon="download"></i>Excel</button>
+      <button class="btn ghost" id="h-csv"><i data-icon="download"></i>CSV</button>
+      <button class="btn ghost" id="h-sim" title="Adds 70 simulated students for a demo"><i data-icon="flask"></i>Simulate class</button>
+      <button class="btn ghost" id="h-new" title="Start a fresh session (clears results)"><i data-icon="refresh"></i>New session</button>
+      <button class="btn ghost" id="h-pinbtn" title="Change host PIN" aria-label="Change host PIN"><i data-icon="key"></i></button>
+    </div>
+  </div>
+  <div class="banner" id="h-banner">Demo mode (no server yet): live results arrive from student tabs open in <b>this same browser</b>, or use <b>Simulate class</b>. LAN server for 70 PCs will plug into the same dashboard.</div>
+  <div class="hgrid">
+    <div>
+      <div class="panel card" id="h-settings">
+        <h3>Quiz settings <span class="muted tiny" id="h-lockmsg"></span></h3>
+        <div class="settings">
+          <div><label for="hs-n">Questions per student</label><input id="hs-n" type="number" readonly></div>
+          <div><label for="hs-sec">Seconds per question</label><input id="hs-sec" type="number" readonly></div>
+          <fieldset class="visibility-settings"><legend>Students see</legend><label class="toggle"><input type="checkbox" id="hs-reveal" checked><span>Score at the end</span></label><label class="toggle"><input type="checkbox" id="hs-review" checked><span>Answer review after end</span></label></fieldset>
+          <div class="muted tiny" id="hs-info" style="padding-top:20px;line-height:1.55"></div>
+        </div>
+        <div class="rules-edit">
+          <label for="hs-rules"><i data-icon="list"></i>Your rules for students <span class="muted">— one per line · shown on the join page and in the Quiz Room, after the standard quiz rules · can be changed any time</span></label>
+          <textarea id="hs-rules" rows="3" maxlength="800" spellcheck="true" placeholder="e.g. Keep your phone switched off and in your bag&#10;No talking once the quiz has started&#10;Calculators are not allowed"></textarea>
+        </div>
+      </div>
+      <div class="tiles">
+        <div class="tile card" style="--tc:var(--accent)"><i class="ic" data-icon="users"></i><span>Joined</span><b id="t-joined">0</b></div>
+        <div class="tile card" style="--tc:var(--accent2)"><i class="ic" data-icon="pencil"></i><span>Answering</span><b id="t-active">0</b></div>
+        <div class="tile card" style="--tc:var(--ok)"><i class="ic" data-icon="check"></i><span>Finished</span><b id="t-done">0</b></div>
+        <div class="tile card" style="--tc:var(--warn)"><i class="ic" data-icon="chart"></i><span>Avg score</span><b id="t-avg">–</b></div>
+        <div class="tile card" style="--tc:#f5b301"><i class="ic" data-icon="trophy"></i><span>Top score</span><b id="t-top">–</b></div>
+        <div class="tile card" style="--tc:var(--ok)"><i class="ic" data-icon="target"></i><span>Accuracy</span><b id="t-acc">–</b></div>
+      </div>
+      <div class="panel card">
+        <h3>Live leaderboard <input class="search" id="h-search" type="search" aria-label="Search students by name or USN" placeholder="Search name / USN"></h3>
+        <div class="tablewrap">
+          <table>
+            <thead><tr>
+              <th data-sort="rank" scope="col"><button type="button">#</button></th><th data-sort="name" scope="col"><button type="button">Student</button></th><th data-sort="answered" scope="col"><button type="button">Progress</button></th>
+              <th data-sort="score" scope="col"><button type="button">Score</button></th><th data-sort="acc" scope="col"><button type="button">Accuracy</button></th><th data-sort="avg" scope="col"><button type="button">Avg time</button></th>
+              <th data-sort="tabs" title="Times the student left the quiz window" scope="col"><button type="button">Left</button></th><th data-sort="status" scope="col"><button type="button">Status</button></th><th></th>
+            </tr></thead>
+            <tbody id="h-rows"></tbody>
+          </table>
+          <div class="empty" id="h-empty">No students yet. Share the session code — students open this site and join.</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="panel card"><h3><span class="h-ic"><i data-icon="megaphone"></i>Message students</span></h3>
+        <div class="bc"><input id="h-msg" aria-label="Message to students" maxlength="140" placeholder="e.g. 2 minutes left"><button class="btn sm" id="h-msg-send">Send</button></div>
+        <div class="chips" id="h-msg-chips"><button>2 minutes left</button><button>Stay in full screen</button><button>Silence please</button><button>Quiz starts shortly</button></div>
+      </div>
+      <div class="panel card"><h3>Score distribution</h3><div class="hist" id="h-hist"></div><div class="histx"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90+</span></div></div>
+      <div class="panel card"><h3>Topic accuracy</h3><div id="h-topics"></div></div>
+      <div class="panel card"><h3>Hardest questions</h3><div id="h-hard"><div class="dim tiny">Appears once answers come in.</div></div></div>
+      <div class="panel card"><h3>Activity</h3><div class="feed" id="h-feed"></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="overlay" id="pinm"><div class="card pinm">
+  <h3><i data-icon="key"></i>Change host PIN</h3><p class="muted tiny">Saved on this computer. Use 4–20 characters.</p>
+  <div class="field"><label for="pm-cur">Current PIN</label><input id="pm-cur" type="password" autocomplete="off"></div>
+  <div class="field"><label for="pm-new">New PIN</label><input id="pm-new" type="password" autocomplete="off" maxlength="20"></div>
+  <div class="field"><label for="pm-new2">Confirm new PIN</label><input id="pm-new2" type="password" autocomplete="off" maxlength="20"></div>
+  <div class="err" id="pm-err"></div>
+  <div class="pm-actions"><button class="btn ghost" id="pm-cancel">Cancel</button><button class="btn" id="pm-save">Save PIN</button></div>
+</div></div>
+
+<div class="toast" id="idle-toast" role="status"></div>
+<div class="proj" id="proj">
+  <button class="btn ghost sm proj-x" id="proj-x"><i data-icon="close"></i>Close</button>
+  <div class="proj-in">
+    <div class="proj-title"><div class="logo">AML</div><div><h1>Leaderboard</h1><p id="proj-sub"></p></div></div>
+    <div class="podium" id="proj-podium"></div>
+    <ol class="proj-list" id="proj-list"></ol>
+  </div>
+</div>
+
+<script src="bg-dotgrid.js"></script>
+<script src="questions/module1.js"></script>
+<script src="server-mode.js"></script>
+<script src="js/core.js"></script>
+<script src="js/host.js"></script>
+</body>
+</html>

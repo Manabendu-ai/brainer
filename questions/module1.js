@@ -1,0 +1,72 @@
+/* AML Quiz — 50 DOCX-derived questions: 10 in each of M1-M5 */
+window.QUIZ_BANKS = window.QUIZ_BANKS || {};
+window.QUIZ_BANKS.module1 = /*BANK-START*/{
+ "id":"module1",
+ "title":"Advanced Machine Learning — M1 to M5",
+ "subject":"Advanced Machine Learning (AI351)",
+ "topics":{"m1":"Module 1 — Generative Models","m2":"Module 2 — Gaussian Models","m3":"Module 3 — Bayesian and Frequentist Statistics","m4":"Module 4 — Clustering","m5":"Module 5 — Deep Learning"},
+ "modules":[
+  {"id":"M1","title":"Generative Models"},
+  {"id":"M2","title":"Gaussian Models"},
+  {"id":"M3","title":"Bayesian and Frequentist Statistics"},
+  {"id":"M4","title":"Clustering"},
+  {"id":"M5","title":"Deep Learning"}
+ ],
+ "questions":[
+  {"id":"M1-001","topic":"m1","d":1,"q":"Posterior update in Beta-Binomial model after observing new successes is primarily influenced by?","o":["Posterior parameters","Prior becomes zero","Class labels only","Variance disappears"],"a":0,"e":"Posterior parameters incorporate both prior and observed successes."},
+  {"id":"M1-002","topic":"m1","d":1,"q":"Why is Beta distribution conjugate to Binomial likelihood?","o":["Reduces data need","Same-family posterior","Guarantees accuracy","Removes uncertainty"],"a":1,"e":"The Beta prior produces a Beta posterior for a Binomial likelihood."},
+  {"id":"M1-003","topic":"m1","d":1,"q":"Posterior predictive distribution is useful because it estimates?","o":["Training accuracy","Prior alone","Probability of future outcomes","Model size"],"a":2,"e":"It averages future predictions over the posterior distribution."},
+  {"id":"M1-004","topic":"m1","d":1,"q":"In a spam filter, Naive Bayes assumes that features are?","o":["Perfectly correlated","Always Gaussian","Mutually exclusive","Conditionally independent"],"a":3,"e":"Naive Bayes assumes conditional independence among features given the class."},
+  {"id":"M1-005","topic":"m1","d":1,"q":"Laplace smoothing mainly prevents?","o":["Zero probabilities","Overfitting","Class imbalance","Feature scaling"],"a":0,"e":"Laplace smoothing prevents unseen features from receiving zero probability."},
+  {"id":"M1-006","topic":"m1","d":1,"q":"Long-sum-exp trick addresses?","o":["Missing labels","Numerical instability","Class imbalance","Data leakage"],"a":1,"e":"The log-sum-exp trick provides a numerically stable way to evaluate sums of exponentials."},
+  {"id":"M1-007","topic":"m1","d":1,"q":"Mutual information is commonly used for?","o":["Model deployment","Feature scaling","Feature selection","Data collection"],"a":2,"e":"Mutual information measures dependence and is useful for feature selection."},
+  {"id":"M1-008","topic":"m1","d":1,"q":"Bag-of-Words represents a document as?","o":["Parse tree","Graph structure","Image matrix","Term-frequency vector"],"a":3,"e":"Bag-of-Words represents a document by term counts or frequencies."},
+  {"id":"M1-009","topic":"m1","d":1,"q":"For churn prediction, Beta-Binomial is suitable when?","o":["Binary outcomes over population","Continuous labels only","Image generation","Dimensionality reduction"],"a":0,"e":"Beta-Binomial models binary outcomes when counts vary across trials or groups."},
+  {"id":"M1-010","topic":"m1","d":1,"q":"Why is Naive Bayes widely used in text analytics?","o":["Parameter free","Fast probabilistic learning","Always accurate","Non probabilistic"],"a":1,"e":"Naive Bayes trains quickly and works effectively for many text tasks."},
+
+  {"id":"M2-001","topic":"m2","d":1,"q":"Equal covariance matrices in GDA produce what type of boundary?","o":["Prior becomes zero","Class labels only","Linear boundary","Variance disappears"],"a":2,"e":"Shared covariance matrices make the Gaussian discriminant boundary linear."},
+  {"id":"M2-002","topic":"m2","d":1,"q":"Covariance matrix captures?","o":["Reduces data need","Guarantees accuracy","Removes uncertainty","Variance and correlation"],"a":3,"e":"A covariance matrix describes feature variances and correlations."},
+  {"id":"M2-003","topic":"m2","d":1,"q":"Jointly Gaussian variables with zero covariance are?","o":["Independent","Training accuracy","Prior alone","Model size"],"a":0,"e":"For jointly Gaussian variables, zero covariance implies independence."},
+  {"id":"M2-004","topic":"m2","d":1,"q":"Computational challenge in high-dimensional GDA is?","o":["Perfectly correlated","Covariance inversion","Always Gaussian","Mutually exclusive"],"a":1,"e":"High-dimensional covariance estimation and inversion are computationally expensive."},
+  {"id":"M2-005","topic":"m2","d":1,"q":"MVN models are useful because they capture?","o":["Overfitting","Class imbalance","Feature dependencies","Feature scaling"],"a":2,"e":"A multivariate normal model captures dependencies between features."},
+  {"id":"M2-006","topic":"m2","d":1,"q":"Different covariance matrices in GDA yield?","o":["Missing labels","Class imbalance","Data leakage","Quadratic boundary"],"a":3,"e":"Class-specific covariance matrices generally produce quadratic boundaries."},
+  {"id":"M2-007","topic":"m2","d":1,"q":"Wishart distribution is associated with?","o":["Covariance matrices","Model deployment","Feature scaling","Data collection"],"a":0,"e":"The Wishart distribution is the conjugate distribution for covariance matrices."},
+  {"id":"M2-008","topic":"m2","d":1,"q":"Positive definite covariance ensures?","o":["Parse tree","Valid Gaussian density","Graph structure","Image matrix"],"a":1,"e":"Positive definite covariance produces a valid multivariate Gaussian density."},
+  {"id":"M2-009","topic":"m2","d":1,"q":"Loan-default features with strong correlation may cause?","o":["Continuous labels only","Image generation","Near-singular covariance","Dimensionality reduction"],"a":2,"e":"Strong correlation can make a covariance matrix ill-conditioned or near-singular."},
+  {"id":"M2-010","topic":"m2","d":1,"q":"Parameters of an MVN are?","o":["Parameter free","Always accurate","Non probabilistic","Mean and covariance"],"a":3,"e":"A multivariate normal distribution is parameterized by mean and covariance."},
+
+  {"id":"M3-001","topic":"m3","d":1,"q":"Bayes theorem combines prior knowledge with?","o":["Likelihood","Prior becomes zero","Class labels only","Variance disappears"],"a":0,"e":"Bayes theorem combines the prior and likelihood to produce a posterior."},
+  {"id":"M3-002","topic":"m3","d":1,"q":"Model evidence is mainly used for?","o":["Reduces data need","Model comparison","Guarantees accuracy","Removes uncertainty"],"a":1,"e":"Model evidence helps compare competing probabilistic models."},
+  {"id":"M3-003","topic":"m3","d":1,"q":"Hierarchical Bayes helps by?","o":["Training accuracy","Prior alone","Sharing information between groups","Model size"],"a":2,"e":"Hierarchical Bayes shares information through common parameters across groups."},
+  {"id":"M3-004","topic":"m3","d":1,"q":"Empirical Bayes estimates hyperparameters from?","o":["Perfectly correlated","Always Gaussian","Mutually exclusive","Observed data"],"a":3,"e":"Empirical Bayes estimates hyperparameters using the observed data."},
+  {"id":"M3-005","topic":"m3","d":1,"q":"Bayesian decision theory minimizes expected?","o":["Loss","Overfitting","Class imbalance","Feature scaling"],"a":0,"e":"Bayesian decisions are chosen to minimize expected loss."},
+  {"id":"M3-006","topic":"m3","d":1,"q":"An unbiased estimator has?","o":["Missing labels","Expected value equal to true parameter","Class imbalance","Data leakage"],"a":1,"e":"An unbiased estimator has expectation equal to the true parameter."},
+  {"id":"M3-007","topic":"m3","d":1,"q":"A consistent estimator?","o":["Model deployment","Feature scaling","Converges with more data","Data collection"],"a":2,"e":"Consistency means the estimator converges to the true parameter as data grows."},
+  {"id":"M3-008","topic":"m3","d":1,"q":"Empirical Risk Minimization minimizes?","o":["Parse tree","Graph structure","Image matrix","Training loss"],"a":3,"e":"ERM minimizes average loss on the observed training data."},
+  {"id":"M3-009","topic":"m3","d":1,"q":"Very low training error but poor test performance indicates?","o":["Overfitting","Continuous labels only","Image generation","Dimensionality reduction"],"a":0,"e":"This pattern is characteristic of overfitting."},
+  {"id":"M3-010","topic":"m3","d":1,"q":"Medical diagnosis with unequal mistake costs should use?","o":["Parameter free","Bayesian decision theory","Always accurate","Non probabilistic"],"a":1,"e":"Bayesian decision theory can weight asymmetric diagnosis costs explicitly."},
+
+  {"id":"M4-001","topic":"m4","d":1,"q":"Customer segmentation without labels is an example of?","o":["Prior becomes zero","Class labels only","Clustering","Variance disappears"],"a":2,"e":"Clustering discovers groups without predefined labels."},
+  {"id":"M4-002","topic":"m4","d":1,"q":"Similarity measures in clustering determine?","o":["Reduces data need","Guarantees accuracy","Removes uncertainty","Point similarity"],"a":3,"e":"Similarity measures determine how alike individual points are."},
+  {"id":"M4-003","topic":"m4","d":1,"q":"Silhouette score is used for?","o":["Cluster evaluation","Training accuracy","Prior alone","Model size"],"a":0,"e":"The silhouette score evaluates cluster cohesion and separation."},
+  {"id":"M4-004","topic":"m4","d":1,"q":"Affinity propagation identifies?","o":["Perfectly correlated","Exemplars","Always Gaussian","Mutually exclusive"],"a":1,"e":"Affinity propagation identifies representative exemplars for clusters."},
+  {"id":"M4-005","topic":"m4","d":1,"q":"Spectral clustering works well for?","o":["Overfitting","Class imbalance","Nonlinear clusters","Feature scaling"],"a":2,"e":"Spectral clustering can separate nonlinear cluster structures using graph relationships."},
+  {"id":"M4-006","topic":"m4","d":1,"q":"Hierarchical clustering outputs?","o":["Missing labels","Class imbalance","Data leakage","Dendrogram"],"a":3,"e":"Hierarchical clustering commonly represents merging history in a dendrogram."},
+  {"id":"M4-007","topic":"m4","d":1,"q":"Agglomerative clustering begins with?","o":["Singleton clusters","Model deployment","Feature scaling","Data collection"],"a":0,"e":"Agglomerative clustering begins with one cluster per data point."},
+  {"id":"M4-008","topic":"m4","d":1,"q":"Dirichlet Process Mixture Models are useful when?","o":["Parse tree","Unknown cluster count","Graph structure","Image matrix"],"a":1,"e":"Dirichlet process mixtures can infer an appropriate number of clusters."},
+  {"id":"M4-009","topic":"m4","d":1,"q":"Community detection often uses?","o":["Continuous labels only","Image generation","Spectral clustering","Dimensionality reduction"],"a":2,"e":"Spectral clustering is commonly applied to graph community detection."},
+  {"id":"M4-010","topic":"m4","d":1,"q":"Clustering datapoints and features together aims to?","o":["Parameter free","Always accurate","Non probabilistic","Co-cluster patterns"],"a":3,"e":"Co-clustering discovers joint patterns across rows and columns."},
+
+  {"id":"M5-001","topic":"m5","d":1,"q":"Multiple hidden layers help learn?","o":["Hierarchical representations","Prior becomes zero","Class labels only","Variance disappears"],"a":0,"e":"Multiple hidden layers learn increasingly hierarchical representations."},
+  {"id":"M5-002","topic":"m5","d":1,"q":"Key property of activation functions?","o":["Reduces data need","Nonlinearity","Guarantees accuracy","Removes uncertainty"],"a":1,"e":"Activation functions introduce nonlinearity into neural networks."},
+  {"id":"M5-003","topic":"m5","d":1,"q":"Autoencoder objective is?","o":["Training accuracy","Prior alone","Input reconstruction","Model size"],"a":2,"e":"An autoencoder learns to reconstruct its input."},
+  {"id":"M5-004","topic":"m5","d":1,"q":"Bottleneck layers encourage?","o":["Perfectly correlated","Always Gaussian","Mutually exclusive","Information compression"],"a":3,"e":"A bottleneck layer forces the network to learn a compact representation."},
+  {"id":"M5-005","topic":"m5","d":1,"q":"Denoising autoencoders learn?","o":["Noise-robust features","Overfitting","Class imbalance","Feature scaling"],"a":0,"e":"Denoising autoencoders learn representations robust to input noise."},
+  {"id":"M5-006","topic":"m5","d":1,"q":"Boltzmann Machines are?","o":["Missing labels","Energy-based models","Class imbalance","Data leakage"],"a":1,"e":"Boltzmann Machines are energy-based probabilistic models."},
+  {"id":"M5-007","topic":"m5","d":1,"q":"Greedy layer-wise DBN training means?","o":["Model deployment","Feature scaling","Train layers sequentially","Data collection"],"a":2,"e":"Greedy layer-wise training optimizes one layer or block at a time."},
+  {"id":"M5-008","topic":"m5","d":1,"q":"MNIST classifier output layer typically gives?","o":["Parse tree","Graph structure","Image matrix","Class probabilities"],"a":3,"e":"An MNIST classifier uses output scores or probabilities for digit classes."},
+  {"id":"M5-009","topic":"m5","d":1,"q":"Deep networks are effective because of?","o":["Hierarchical composition","Continuous labels only","Image generation","Dimensionality reduction"],"a":0,"e":"Deep networks compose features hierarchically across many layers."},
+  {"id":"M5-010","topic":"m5","d":1,"q":"Blurry autoencoder outputs can be improved by?","o":["Parameter free","Better architecture and training","Always accurate","Non probabilistic"],"a":1,"e":"Architecture choices, objective design, and training quality can improve reconstruction detail."}
+ ],
+ "answerKey":"Q1: A through Q50: B"
+}/*BANK-END*/;

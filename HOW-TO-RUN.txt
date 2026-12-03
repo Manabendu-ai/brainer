@@ -1,0 +1,36 @@
+AML QUIZ — HOW TO RUN
+=====================
+
+A) IN THE COMPUTER LAB (70 PCs, no internet)
+   1. Teacher's laptop and lab PCs must be on the same network (LAN / lab Wi-Fi).
+   2. Teacher's laptop needs Python 3 (one-time install from python.org; the installer
+      can be carried on a pen drive — nothing else to install).
+   3. Double-click  start-server.bat   (or run:  python server.py)
+      The window shows the address, for example:
+          Students open:    http://192.168.1.20:8000
+          Instructor opens: http://192.168.1.20:8000/host.html
+      If Windows asks about the firewall, click "Allow" for Private networks.
+   4. Teacher opens the instructor address, logs in (PIN aml2026 unless changed),
+      and shows the 4-digit session code on the projector.
+   5. Students type the student address in the browser on each lab PC and join.
+   6. Keep the server window open until results are exported.
+
+   * Answers are kept on the teacher's laptop — students' PCs never receive them.
+   * Everything is saved in the "data" folder. If the dashboard is refreshed or closed,
+     or the server is restarted, just log in again — all results come back.
+   * Forgot a changed PIN? Close the server, delete data\config.json, start again
+     (PIN goes back to aml2026).
+   * Different port:  python server.py --port 8080
+
+B) DEMO ON ONE COMPUTER (no server)
+   Double-click host.html (dashboard) and index.html (student) in the same browser,
+   or use VS Code "Open with Live Server". Use "Simulate class" for 70 fake students.
+
+FILES
+   index.html / host.html      student page / instructor page
+   css/style.css               design, light + dark themes
+   js/core.js                  shared code (settings, network, theme, background)
+   js/student.js, js/host.js   student / instructor logic
+   questions/module1.js        question bank (Module 2–5 will be module2.js … module5.js)
+   server.py, start-server.bat LAN server
+   data/                       saved sessions + server PIN (created by the server)

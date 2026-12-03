@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+
+# Local quiz sessions and changed instructor PIN
+/data/session.json
+/data/session-*.jsonl
+/data/config.json
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db

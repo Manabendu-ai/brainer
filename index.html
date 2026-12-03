@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AML Quiz — Module 1</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="bg-dots" aria-hidden="true"></canvas>
+
+<!-- ======================= STUDENT: JOIN ======================= -->
+<section class="screen center" id="s-join">
+  <div class="card join join-wide">
+   <div class="join-main">
+    <div class="brand"><div class="logo">AML</div><div><b>Advanced Machine Learning</b><div class="muted tiny" id="j-module">Module 1</div></div></div>
+    <div class="resume-card" id="j-resume" hidden>
+      <div><b><i data-icon="resume"></i>Unfinished quiz on this computer</b><span id="j-resume-who"></span></div>
+      <div class="rc-act"><button class="btn sm" id="j-resume-btn">Continue quiz</button><button class="btn ghost sm" id="j-resume-x" title="Discard" aria-label="Discard"><i data-icon="close"></i></button></div>
+    </div>
+    <h1>Join the quiz</h1>
+    <p class="muted tiny">Enter your details and the session code shown on the instructor's screen.</p>
+    <div class="field" id="f-name"><label for="j-name">Full name</label><div class="inw"><input id="j-name" aria-describedby="j-name-msg" autocomplete="off" maxlength="60" placeholder="e.g. Ashok"></div><div class="fmsg" id="j-name-msg"></div></div>
+    <div class="field" id="f-usn"><label for="j-usn">USN / Roll number</label><div class="inw"><input id="j-usn" aria-describedby="j-usn-msg" autocomplete="off" maxlength="10" placeholder="e.g. 1CI22AI045" style="text-transform:uppercase"></div><div class="fmsg" id="j-usn-msg"></div></div>
+    <div class="field" id="f-code"><label for="j-code">Session code</label><div class="inw"><input id="j-code" aria-describedby="j-code-msg" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="4-digit code" style="letter-spacing:6px;font-family:Consolas,monospace;font-size:18px"></div><div class="fmsg" id="j-code-msg"></div></div>
+    <button class="btn" id="j-btn">Join quiz</button>
+    <div class="err" id="j-err" role="status"></div>
+    <div id="j-practice" style="display:none"><button class="btn ghost" id="j-practice-btn" style="width:100%;margin-top:4px">Start in practice mode (no host)</button></div>
+    <div class="foot-link"><a href="host.html">Instructor login</a></div>
+   </div>
+   <div class="join-rules-link">
+    <button type="button" class="rules-read-btn" id="j-rules-open"><i data-icon="list"></i><span><b>Read rules &amp; regulations</b><small>Required before joining</small></span></button>
+   </div>
+  </div>
+</section>
+
+<!-- ======================= STUDENT: LOBBY ======================= -->
+<section class="screen" id="s-lobby">
+  <div class="room">
+    <div class="room-head">
+      <div class="room-btn" title="Advanced Machine Learning">AML</div>
+      <div class="room-title"><h2>Quiz Room</h2><span id="l-info"></span><button class="room-rules" id="l-rules-btn"><i data-icon="list"></i>Read the rules</button></div>
+      <div class="room-btn count" title="Students in the room"><b id="l-count">1</b><small>joined</small></div>
+    </div>
+    <div class="orbit" id="l-orbit">
+      <div class="ring r3"></div><div class="ring r2"></div><div class="ring r1"></div>
+      <div class="vs"><span>VS</span></div>
+      <div class="av me" style="left:50%;top:24%"><div class="face" id="l-me"></div><span>You</span></div>
+      <div id="l-others"></div>
+    </div>
+    <p class="room-hello">Hi <b id="l-name"></b> · <span id="l-usn"></span> — get ready, everyone gets different questions!</p>
+    <div class="room-cta" id="l-cta"><span class="play"><i data-icon="play"></i></span><span id="l-cta-text">Waiting for the instructor to start…</span></div>
+  </div>
+</section>
+
+<!-- ======================= STUDENT: QUIZ ======================= -->
+<section class="screen" id="s-quiz">
+  <div class="wm" id="q-wm" aria-hidden="true"></div>
+  <div class="qlayout">
+    <main class="qmain">
+      <div class="qhead">
+        <div class="brand"><div class="logo">AML</div><div class="who"><b id="q-name"></b><span class="muted" id="q-usn"></span></div></div>
+        <div class="timer" id="q-timer" aria-label="Question timer">
+          <svg width="64" height="64" viewBox="0 0 64 64"><circle class="track" cx="32" cy="32" r="27"/><circle class="bar" id="q-ring" cx="32" cy="32" r="27" stroke-dasharray="169.65" stroke-dashoffset="0"/></svg>
+          <div class="t" id="q-sec">10</div>
+        </div>
+      </div>
+      <div class="module-strip" id="q-modules" aria-label="Quiz modules"></div>
+      <h1 class="qtitle" id="q-title">Module 1 Quiz</h1>
+      <div class="qprogress"><div class="prog"><i id="q-prog"></i></div><span id="q-pct">0%</span></div>
+      <div class="warnbar" id="q-warnbar"></div>
+      <div class="card qcard">
+        <div class="qmeta"><span class="chip" id="q-topic"></span><span class="diff" id="q-diff" title="Difficulty"><i></i><i></i><i></i></span></div>
+        <div class="qtext"><b class="qno">Question <span id="q-num">1</span>/<span id="q-total">50</span>:</b> <span id="q-text" tabindex="-1"></span></div>
+        <div class="opts" id="q-opts"></div>
+        <div class="qactions"><span class="hint">Press <b>1–4</b> / <b>A–D</b> to choose · <b>Enter</b> to submit</span><button class="btn ghost" id="q-prev">Previous</button><button class="btn ghost" id="q-skip">Skip</button><button class="btn" id="q-submit" disabled>Submit</button></div>
+        <div class="timeup" id="q-timeup"><i data-icon="clock"></i>Time's up</div>
+      </div>
+    </main>
+    <aside class="qside">
+      <div class="card question-grid-card"><b id="q-grid-title">Module 1</b><div class="question-grid" id="q-nav"></div></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ======================= STUDENT: RESULT ======================= -->
+<section class="screen center" id="s-result">
+  <div class="card result">
+    <div class="brand" style="justify-content:center"><div class="logo">AML</div></div>
+    <h2 style="margin-top:16px" id="r-title">Quiz submitted</h2>
+    <p class="muted" id="r-who"></p>
+    <div id="r-body"></div>
+    <div id="r-actions" style="margin-top:18px"></div>
+    <p class="muted tiny" style="margin-top:18px">You can close this window now. Please remain seated until the instructor ends the session.</p>
+  </div>
+</section>
+
+<dialog class="card rules-card" id="o-rules" aria-labelledby="o-rules-title">
+  <h3 id="o-rules-title"><i data-icon="list"></i>Quiz rules</h3>
+  <ol class="rules" id="o-rules-std"></ol>
+  <div class="rules-custom" id="o-rules-custom" hidden><h4><i data-icon="pin"></i>From your instructor</h4><ol class="rules" id="o-rules-extra"></ol></div>
+  <button class="btn" id="o-rules-ok" style="margin-top:16px;width:100%">I agree — continue</button>
+</dialog>
+<div class="overlay" id="o-pause"><div class="card"><div class="ficon" data-icon="pause"></div><h3>Quiz paused</h3><p class="muted">The instructor has paused the quiz.<br>Your timer is stopped — please wait.</p></div></div>
+<div class="overlay" id="o-module"><div class="card"><h3 id="o-module-title">Module submitted</h3><p class="muted" id="o-module-msg"></p><div class="module-review-actions"><button class="btn ghost" id="o-module-undo">Undo last answer</button><button class="btn" id="o-module-next">Continue <span id="o-module-count">4</span></button></div></div></div>
+<div class="notice" id="notice" role="status"><span class="ni" data-icon="megaphone"></span><div><b id="notice-title">Message from the instructor</b><p id="notice-text"></p></div></div>
+<div class="overlay" id="o-fs"><div class="card"><div class="ficon" data-icon="expand"></div><h3>Full screen required</h3><p class="muted">The quiz runs in full screen so that browser tabs and other windows are hidden.<br>Leaving full screen during the quiz counts as leaving the quiz window.</p><button class="btn" id="o-fs-btn" style="margin-top:18px;width:100%">Enter full screen &amp; start</button></div></div>
+<div class="overlay" id="o-freeze"><div class="card freeze"><div class="ficon" data-icon="snow"></div><h3>Quiz frozen</h3><p class="muted" id="o-freeze-msg"></p><button class="btn" id="o-freeze-btn" disabled style="margin-top:18px;width:100%">Waiting for the instructor…</button></div></div>
+<div class="overlay" id="o-warn"><div class="card"><h3><i data-icon="alert"></i>You left the quiz window</h3><p class="muted" id="o-warn-msg">This has been reported to the instructor.</p><button class="btn" id="o-warn-btn" style="margin-top:18px;width:100%">Return to quiz</button></div></div>
+
+<!-- ======================= STUDENT: ANSWER REVIEW ======================= -->
+<section class="screen" id="s-review">
+  <div class="review">
+    <div class="rv-head">
+      <button class="btn ghost sm" id="rv-back">← Back to result</button>
+      <h2>Answer review</h2>
+      <div class="rv-filter" id="rv-filter"><button data-f="all">All <i></i></button><button data-f="wrong">Wrong <i></i></button><button data-f="skip">Unanswered <i></i></button><button data-f="right">Correct <i></i></button></div>
+    </div>
+    <div id="rv-list"></div>
+  </div>
+</section>
+
+<script src="bg-dotgrid.js"></script>
+<script src="questions/module1.js"></script>
+<script src="server-mode.js"></script>
+<script src="js/core.js"></script>
+<script src="js/student.js"></script>
+</body>
+</html>
