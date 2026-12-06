@@ -10,7 +10,7 @@ const CONFIG = {
   maxLeaves: 3,                // student may leave the quiz window this many times; one more = quiz frozen until host unfreezes
   hostIdleMinutes: 10,         // dashboard locks back to the PIN screen after this much inactivity (0 = never)
   defaultPerStudent: 50,
-  defaultSeconds: 10,
+  defaultSeconds: 15,
   questionCountPerModule: 10,
   moduleCount: 5,
   channel: 'aml-quiz-v1',
