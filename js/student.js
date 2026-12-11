@@ -216,7 +216,7 @@ const Student = (() => {
     const d = {name: S.name, usn: S.usn, code: S.code, mode: S.mode, settings: S.settings, paper: S.paper, answers: S.answers, idx: S.idx, submitted: lockAns,
       tabs: S.tabs, frozen: !!S.frozen, curIdx: S.curIdx, curStart: S.curStart, paused: !!S.paused, pauseAt: S.pauseAt || 0,
       moduleIndex: S.moduleIndex, moduleRemainingMs: S.moduleRemainingMs, moduleStartedAt: S.moduleStartedAt || 0, moduleExpired: !!S.moduleExpired,
-      finished: !!S.finished, forced: !!S.forced, reviewOpen: !!S.reviewOpen, marks: S.marks || null, awardedScore: S.awardedScore, review: S.review || null, savedAt: Date.now()};
+      finished: !!S.finished, forced: !!S.forced, reviewOpen: !!S.reviewOpen, marks: S.marks || null, review: S.review || null, savedAt: Date.now()};
     try { localStorage.setItem(runKey(d), JSON.stringify(d)); sessionStorage.setItem('aml-run', runKey(d)); } catch (e) {}
   }
   function loadRun(k){ try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -553,14 +553,13 @@ const Student = (() => {
     }
     const isRight = a => S.marks && a.i in S.marks ? !!S.marks[a.i] : a.chosen >= 0 && a.chosen === QMAP[a.qid].a;
     const total = S.paper.length, correct = S.answers.filter(isRight).length;
-    const score = S.awardedScore ?? correct;
     const skipped = total - S.answers.filter(a => a.chosen >= 0).length, wrong = total - correct - skipped;
     if (!S.settings.reveal){ $('#r-body').innerHTML = '<p style="margin-top:20px">Your answers have been recorded.<br><span class="muted">Your score will be shared by the instructor.</span></p>'; return; }
     const tStat = {}; S.answers.forEach(a => { const q = QMAP[a.qid]; const x = tStat[q.topic] = tStat[q.topic] || {n: 0, c: 0}; x.n++; if (isRight(a)) x.c++; });
-    $('#r-body').innerHTML = '<div class="bigscore"><span id="r-num">0</span><span style="font-size:28px">/' + total + '</span></div><div class="muted">' + Math.round(score / total * 100) + '%</div>' +
+    $('#r-body').innerHTML = '<div class="bigscore"><span id="r-num">0</span><span style="font-size:28px">/' + total + '</span></div><div class="muted">' + Math.round(correct / total * 100) + '%</div>' +
       '<div class="trio"><div><b style="color:var(--ok)">' + correct + '</b><span class="tiny muted">Correct</span></div><div><b style="color:var(--bad)">' + wrong + '</b><span class="tiny muted">Wrong</span></div><div><b class="muted">' + skipped + '</b><span class="tiny muted">Unanswered</span></div></div>' +
       (!Object.keys(tStat).length ? '' : '<div style="text-align:left"><label>By topic</label>' + Object.entries(tStat).map(([t, x]) => '<div class="topicrow"><span>' + BANK.topics[t] + '</span><div class="mbar"><i style="width:' + (x.c / x.n * 100) + '%"></i></div><b>' + x.c + '/' + x.n + '</b></div>').join('') + '</div>');
-    let c0 = 0; const rn = $('#r-num'); const iv = setInterval(() => { rn.textContent = Math.min(score, ++c0); if (c0 >= score) clearInterval(iv); }, Math.max(30, 700 / Math.max(1, score)));
+    let c0 = 0; const rn = $('#r-num'); const iv = setInterval(() => { rn.textContent = Math.min(correct, ++c0); if (c0 >= correct) clearInterval(iv); }, Math.max(30, 700 / Math.max(1, correct)));
   }
 
   function onLeave(){
@@ -727,7 +726,6 @@ const Student = (() => {
       if (m.t === 'notice' && m.text) notice(m.text);
       if (m.t === 'result' && m.usn === S.usn && S.paper){
         S.marks = Object.fromEntries(m.marks || []);
-        S.awardedScore = m.score;
         if (m.review){ S.review = m.review; mergeReview(m.review); S.reviewOpen = true; }
         save();
         if ($('#s-result').classList.contains('on')) renderResult(S.forced);
