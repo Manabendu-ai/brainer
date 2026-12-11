@@ -85,11 +85,11 @@ const Host = (() => {
     H = {
       code: String(1000 + Math.floor(Math.random() * 9000)),
       phase: 'lobby', startedAt: null, endedAt: null, paused: false,
-      settings: {perStudent: CONFIG.defaultPerStudent, seconds: CONFIG.defaultSeconds, reveal: true, review: true},
+      settings: {perStudent: CONFIG.defaultPerStudent, moduleMinutes: CONFIG.moduleMinutes, reveal: true, review: true},
       students: new Map()
     };
     feed.length = 0;
-    $('#hs-n').value = H.settings.perStudent; $('#hs-sec').value = H.settings.seconds; $('#hs-reveal').checked = H.settings.reveal; $('#hs-review').checked = H.settings.review;
+    $('#hs-n').value = H.settings.perStudent; $('#hs-sec').value = H.settings.moduleMinutes; $('#hs-reveal').checked = H.settings.reveal; $('#hs-review').checked = H.settings.review;
     H.settings.rules = savedRules(); $('#hs-rules').value = H.settings.rules; pushRules();
     log('Session <b>' + H.code + '</b> created');
     queue();
@@ -122,10 +122,10 @@ const Host = (() => {
     const m = st.meta;
     sims.forEach(clearTimeout); sims = [];
     H = {code: String(m.code), phase: m.phase || 'lobby', startedAt: m.startedAt || null, endedAt: m.endedAt || null, paused: !!m.paused,
-      settings: Object.assign({perStudent: CONFIG.defaultPerStudent, seconds: CONFIG.defaultSeconds, reveal: true, review: true}, m.settings || {}, {perStudent: CONFIG.defaultPerStudent, seconds: CONFIG.defaultSeconds}),
+      settings: Object.assign({perStudent: CONFIG.defaultPerStudent, moduleMinutes: CONFIG.moduleMinutes, reveal: true, review: true}, m.settings || {}, {perStudent: CONFIG.defaultPerStudent, moduleMinutes: CONFIG.moduleMinutes}),
       students: new Map()};
     feed.length = 0;
-    $('#hs-n').value = H.settings.perStudent; $('#hs-sec').value = H.settings.seconds; $('#hs-reveal').checked = H.settings.reveal; $('#hs-review').checked = H.settings.review;
+    $('#hs-n').value = H.settings.perStudent; $('#hs-sec').value = H.settings.moduleMinutes; $('#hs-reveal').checked = H.settings.reveal; $('#hs-review').checked = H.settings.review;
     if (typeof H.settings.rules !== 'string') H.settings.rules = savedRules();
     $('#hs-rules').value = H.settings.rules;
     replaying = true;
@@ -303,7 +303,7 @@ const Host = (() => {
   function readSettings(){
     const n = Math.min(CONFIG.defaultPerStudent, BANK.questions.length);
     H.settings.perStudent = n; $('#hs-n').value = n;
-    H.settings.seconds = CONFIG.defaultSeconds; $('#hs-sec').value = H.settings.seconds;
+    H.settings.moduleMinutes = CONFIG.moduleMinutes; $('#hs-sec').value = H.settings.moduleMinutes;
     H.settings.reveal = $('#hs-reveal').checked;
     H.settings.review = $('#hs-review').checked;
     H.settings.rules = $('#hs-rules').value;
@@ -312,8 +312,8 @@ const Host = (() => {
   function savedRules(){ try { const r = JSON.parse(localStorage.getItem('aml-quiz-rules')); return r && typeof r.rules === 'string' ? r.rules : ''; } catch (e) { return ''; } }
   function pushRules(){
     if (!H) return;
-    const msg = {t: 'rules', code: H.code, rules: H.settings.rules || '', n: Math.min(H.settings.perStudent, BANK.questions.length), sec: H.settings.seconds};
-    try { localStorage.setItem('aml-quiz-rules', JSON.stringify({rules: msg.rules, n: msg.n, sec: msg.sec})); } catch (e) {}
+    const msg = {t: 'rules', code: H.code, rules: H.settings.rules || '', n: Math.min(H.settings.perStudent, BANK.questions.length), moduleMinutes: H.settings.moduleMinutes};
+    try { localStorage.setItem('aml-quiz-rules', JSON.stringify({rules: msg.rules, n: msg.n, moduleMinutes: msg.moduleMinutes})); } catch (e) {}
     if (!replaying) Net.send(msg);
   }
 
@@ -330,11 +330,11 @@ const Host = (() => {
       const skill = 0.35 + Math.random() * 0.6, leaves = Math.random() < 0.07;
       sims.push(setTimeout(() => handle({t: 'join', code: H.code, usn, name, sim: true, nonce: 0}), Math.random() * 2500));
       const run = () => {
-        const paper = buildPaper(usn, H.code, H.settings.perStudent), secs = H.settings.seconds;
+        const paper = buildPaper(usn, H.code, H.settings.perStudent), qTime = H.settings.moduleMinutes * 60000 / CONFIG.questionCountPerModule;
         let t = 300 + Math.random() * 1500;
         paper.forEach((p, i) => {
           const q = QMAP[p.id], timeout = Math.random() < 0.06;
-          const ms = timeout ? secs * 1000 : Math.min(secs * 1000 - 200, 1500 + Math.random() * (secs * 1000 - 2000) * (q.d / 3 + 0.2));
+          const ms = timeout ? qTime : Math.min(qTime - 200, 1500 + Math.random() * (qTime - 2000) * (q.d / 3 + 0.2));
           t += ms / speed + 120;
           const pc = skill - (q.d - 2) * 0.12;
           const chosen = timeout ? -1 : (Math.random() < pc ? q.a : [0,1,2,3].filter(x => x !== q.a)[Math.floor(Math.random() * 3)]);
@@ -374,7 +374,7 @@ const Host = (() => {
       resp.push([r.s.usn, r.s.name, a.i + 1, a.qid, BANK.topics[q.topic], a.chosen < 0 ? '(no answer)' : stripHtml(q.o[a.chosen]), a.correct ? 'Yes' : 'No', Math.round(a.ms / 100) / 10]); }));
     const session = [['Field','Value'], ['Subject', BANK.subject], ['Quiz', BANK.title], ['Session code', H.code],
       ['Date', new Date().toLocaleDateString()], ['Started', clock(H.startedAt)], ['Ended', clock(H.endedAt)],
-      ['Questions per student', H.settings.perStudent], ['Seconds per question', H.settings.seconds],
+      ['Questions per student', H.settings.perStudent], ['Minutes per module', H.settings.moduleMinutes],
       ['Students', H.students.size], ['Question bank size', BANK.questions.length]];
     const blob = XLSX.build([
       {name: 'Results', rows: [HEAD, ...exportRows()], widths: [14,26,8,8,8,8,8,14]},
@@ -418,8 +418,8 @@ const Host = (() => {
     const locked = H.phase !== 'lobby';
     ['#hs-reveal', '#hs-review'].forEach(s => $(s).disabled = locked);
     $('#h-lockmsg').textContent = locked ? 'locked after start' : '';
-    const n = parseInt($('#hs-n').value, 10) || 0, sec = parseInt($('#hs-sec').value, 10) || 0;
-    $('#hs-info').innerHTML = 'Bank: <b>' + BANK.questions.length + '</b> questions · question and answer order vary by student<br>Duration ≈ <b>' + Math.ceil(n * sec / 60) + ' min</b>';
+    const moduleMinutes = H.settings.moduleMinutes;
+    $('#hs-info').innerHTML = 'Bank: <b>' + BANK.questions.length + '</b> questions · question and answer order vary by student<br><b>' + moduleMinutes + ' min</b> per module · <b>' + CONFIG.moduleCount * moduleMinutes + ' min</b> total';
 
     const list = rows();
     const st = {joined: list.length, active: list.filter(r => r.status === 'active' || r.status === 'offline' || r.status === 'frozen').length, done: list.filter(r => r.status === 'finished').length};

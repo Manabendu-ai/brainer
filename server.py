@@ -271,7 +271,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._send(200, 'window.AML_SERVER = %s;\n' % json.dumps(info), MIME['.js'])
         if path == '/api/rules':                       # public: what the join page shows before a student joins
             st = (srv.hub.meta or {}).get('settings') or {}
-            return self._send(200, {'rules': st.get('rules', ''), 'n': st.get('perStudent'), 'sec': st.get('seconds')})
+            return self._send(200, {'rules': st.get('rules', ''), 'n': len(srv.bank.full['questions']), 'moduleMinutes': 7})
         if path == '/api/bank':
             if not self._is_host():
                 return self._send(401, {'error': 'login required'})

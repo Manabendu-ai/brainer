@@ -22,7 +22,7 @@ Current content: **Module 1 — Generative Models for Discrete Data** (108 quest
 
 **For the instructor**
 - PIN-protected dashboard (3 wrong tries → 30 s lock, idle auto-lock).
-- Settings: questions per student, seconds per question, show score, allow answer review.
+- Settings: questions per student, seven minutes per module, show score, allow answer review.
 - Type your own **rules for students** — they appear live on every student screen.
 - Live leaderboard, topic accuracy, score distribution, hardest questions, activity feed.
 - Pause / resume everyone, send messages, unfreeze students, allow re-entry.
@@ -125,11 +125,11 @@ In `js/core.js` → `CONFIG`:
 | `maxLeaves` | `3` | Warnings before the quiz freezes |
 | `hostIdleMinutes` | `10` | Dashboard auto-lock (0 = off) |
 | `defaultPerStudent` | `30` | Questions per student |
-| `defaultSeconds` | `15` | Seconds per question |
+| `moduleMinutes` | `7` | Minutes allowed per module |
 | `startCountdown` | `5` | Countdown in the Quiz Room after Start |
 | `dotGrid` | — | Look of the dot background |
 
-Questions per student, seconds, score/review visibility and the instructor's rules can also be changed on the dashboard before starting.
+Questions per student, score/review visibility and the instructor's rules can also be changed on the dashboard before starting.
 
 **Changing the PIN:** dashboard → key button. In server mode the new PIN is stored in `data/config.json`.
 **Forgot the PIN:** stop the server, delete `data/config.json`, start again (PIN returns to `aml2026`).

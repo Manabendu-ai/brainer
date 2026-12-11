@@ -5,13 +5,33 @@
 const Student = (() => {
   let S = null, tick = null, beat = null, lockAns = false;
   const CIRC = 169.65;
+  const moduleDurationMs = () => CONFIG.moduleMinutes * 60 * 1000;
+  const moduleForQuestion = index => Math.floor(index / CONFIG.questionCountPerModule);
+  function moduleTimeLeft(){
+    if (!S) return moduleDurationMs();
+    const remaining = Number.isFinite(S.moduleRemainingMs) ? S.moduleRemainingMs : moduleDurationMs();
+    return Math.max(0, remaining - (S.moduleStartedAt ? now() - S.moduleStartedAt : 0));
+  }
+  function pauseModuleClock(){
+    if (!S) return;
+    S.moduleRemainingMs = moduleTimeLeft();
+    S.moduleStartedAt = 0;
+  }
+  function resumeModuleClock(){
+    if (!S || S.finished || S.paused || S.frozen || S.waitingFs || lockAns || $('#o-module').classList.contains('on')) return;
+    if (!S.moduleStartedAt) S.moduleStartedAt = now();
+  }
+  function formatModuleTime(ms){
+    const seconds = Math.ceil(Math.max(0, ms) / 1000);
+    return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+  }
 
   /* ---------- quiz rules: standard rules + the instructor's own rules (typed on the dashboard) ---------- */
-  let QRULES = {rules: '', n: CONFIG.defaultPerStudent, sec: CONFIG.defaultSeconds};
+  let QRULES = {rules: '', n: CONFIG.defaultPerStudent, moduleMinutes: CONFIG.moduleMinutes};
   try { const r = JSON.parse(localStorage.getItem('aml-quiz-rules')); if (r) QRULES = Object.assign(QRULES, r); } catch (e) {}
-  function rulesHtml(n, sec){
+  function rulesHtml(n, moduleMinutes){
     return [
-      '<b>' + n + ' questions</b>, <b>' + sec + ' seconds</b> each. When time runs out, the selected option counts.',
+      '<b>' + n + ' questions</b> across five modules. Each module has <b>' + moduleMinutes + ' minutes</b>.',
       'Every student receives a <b>different set and order</b>.',
       'Choose an option and press <b>Submit</b>. You can revisit earlier questions in the current module.',
       '<b>+1 mark</b> per correct answer. No negative marks.',
@@ -22,8 +42,9 @@ const Student = (() => {
   }
   const extraRules = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 12);
   function renderRules(){
-    const n = S && S.settings ? S.settings.total || S.settings.perStudent : QRULES.n, sec = S && S.settings ? S.settings.seconds : QRULES.sec;
-    const std = rulesHtml(n, sec), ex = extraRules(S && S.settings && S.settings.rules != null ? S.settings.rules : QRULES.rules);
+    const n = S && S.settings ? S.settings.total || S.settings.perStudent : QRULES.n;
+    const moduleMinutes = S && S.settings ? S.settings.moduleMinutes : QRULES.moduleMinutes;
+    const std = rulesHtml(n, moduleMinutes), ex = extraRules(S && S.settings && S.settings.rules != null ? S.settings.rules : QRULES.rules);
     const exHtml = ex.map(t => '<li>' + esc(t) + '</li>').join('');
     $('#o-rules-std').innerHTML = std;
     $('#o-rules-extra').innerHTML = exHtml;
@@ -32,7 +53,7 @@ const Student = (() => {
   function setRules(r){
     if (!r) return;
     if (typeof r.rules === 'string') QRULES.rules = r.rules;
-    if (r.n) QRULES.n = r.n; if (r.sec) QRULES.sec = r.sec;
+    if (r.n) QRULES.n = r.n; if (r.moduleMinutes) QRULES.moduleMinutes = r.moduleMinutes;
     if (S && S.settings && typeof r.rules === 'string') S.settings.rules = r.rules;
     renderRules();
   }
@@ -55,7 +76,7 @@ const Student = (() => {
     if (!rulesAgreed){ pendingJoinPractice = practice; openRules(); return; }
     fsPending = goFull();                       // Join click = user gesture, so the browser allows full screen
     if (practice){
-      return begin({name, usn, code: code || 'PRACTICE', mode: 'practice', settings: {perStudent: CONFIG.defaultPerStudent, seconds: CONFIG.defaultSeconds, reveal: true, total: CONFIG.defaultPerStudent}});
+      return begin({name, usn, code: code || 'PRACTICE', mode: 'practice', settings: {perStudent: CONFIG.defaultPerStudent, moduleMinutes: CONFIG.moduleMinutes, reveal: true, total: CONFIG.defaultPerStudent}});
     }
     const nonce = Math.random();
     $('#j-btn').disabled = true; $('#j-btn').textContent = 'Connecting…';
@@ -111,7 +132,7 @@ const Student = (() => {
   function lobby(){
     show('s-lobby');
     $('#l-name').textContent = S.name.split(' ')[0]; $('#l-usn').textContent = S.usn;
-    $('#l-info').innerHTML = S.settings.total + ' questions · ' + S.settings.seconds + ' s each';
+    $('#l-info').innerHTML = S.settings.total + ' questions · ' + CONFIG.moduleMinutes + ' min per module';
     $('#l-me').textContent = initials(S.name); $('#l-me').style.background = avColor(S.usn);
     $('#l-cta').classList.remove('go'); $('#l-cta-text').textContent = 'Waiting for the instructor to start…';
     renderRules();
@@ -173,8 +194,9 @@ const Student = (() => {
     startBeat();
   }
   function begin(s){
-    S = s; S.paper = buildPaper(S.usn, S.code, S.settings.perStudent); S.idx = 0; S.answers = []; S.tabs = 0; S.finished = false;
+    S = s; S.settings.moduleMinutes = CONFIG.moduleMinutes; S.paper = buildPaper(S.usn, S.code, S.settings.perStudent); S.idx = 0; S.answers = []; S.tabs = 0; S.finished = false;
     S.curIdx = -1; S.curStart = 0; S.reviewOpen = false;
+    S.moduleIndex = -1; S.moduleRemainingMs = moduleDurationMs(); S.moduleStartedAt = 0; S.moduleExpired = false;
     S.settings.total = S.paper.length;
     setupQuiz();
     save();
@@ -193,6 +215,7 @@ const Student = (() => {
     if (!S || !S.paper) return;
     const d = {name: S.name, usn: S.usn, code: S.code, mode: S.mode, settings: S.settings, paper: S.paper, answers: S.answers, idx: S.idx, submitted: lockAns,
       tabs: S.tabs, frozen: !!S.frozen, curIdx: S.curIdx, curStart: S.curStart, paused: !!S.paused, pauseAt: S.pauseAt || 0,
+      moduleIndex: S.moduleIndex, moduleRemainingMs: S.moduleRemainingMs, moduleStartedAt: S.moduleStartedAt || 0, moduleExpired: !!S.moduleExpired,
       finished: !!S.finished, forced: !!S.forced, reviewOpen: !!S.reviewOpen, marks: S.marks || null, review: S.review || null, savedAt: Date.now()};
     try { localStorage.setItem(runKey(d), JSON.stringify(d)); sessionStorage.setItem('aml-run', runKey(d)); } catch (e) {}
   }
@@ -225,7 +248,7 @@ const Student = (() => {
         if (m.ended){ S = r; S.finished = false; return finish(true); }
         forgetRun(r); return err.textContent = m.reason;
       }
-      S = r; S.settings = Object.assign({}, r.settings, m.settings, {total: r.paper.length});
+      S = r; S.settings = Object.assign({}, r.settings, m.settings, {total: r.paper.length, moduleMinutes: CONFIG.moduleMinutes});
       if (m.phase === 'lobby'){ S.paper = null; return lobby(); }
       restore(m);
     });
@@ -236,6 +259,11 @@ const Student = (() => {
   function restore(m){
     S.finished = false; S.resumePending = false; S.needRender = false; S.waitingFs = false;
     const savedIndex = Math.min(Math.max(0, S.idx || 0), S.paper.length - 1);
+    const savedModule = moduleForQuestion(savedIndex);
+    if (!Number.isFinite(S.moduleRemainingMs) || S.moduleIndex !== savedModule){
+      S.moduleIndex = savedModule; S.moduleRemainingMs = moduleDurationMs(); S.moduleStartedAt = 0; S.moduleExpired = false;
+    }
+    S.settings.moduleMinutes = CONFIG.moduleMinutes;
     const savedAnswer = S.answers.some(a => a.i === savedIndex);
     const submitted = S.submitted ?? savedAnswer;
     S.idx = savedIndex + Number(submitted);
@@ -257,11 +285,11 @@ const Student = (() => {
   function setPaused(on){
     if (!S || !S.paper || S.finished || !!S.paused === on) return;
     S.paused = on;
-    if (on){ S.pauseAt = Date.now(); clearInterval(tick); if ($('#s-quiz').classList.contains('on')) $('#o-pause').classList.add('on'); }
+    if (on){ pauseModuleClock(); S.pauseAt = Date.now(); clearInterval(tick); if ($('#s-quiz').classList.contains('on')) $('#o-pause').classList.add('on'); }
     else {
       if (S.pauseAt && S.curStart) S.curStart += Date.now() - S.pauseAt;
       S.pauseAt = 0; $('#o-pause').classList.remove('on');
-      if (!lockAns && !S.waitingFs && !S.frozen && S.curIdx === S.idx && $('#s-quiz').classList.contains('on')){ clearInterval(tick); tick = setInterval(updTimer, 100); updTimer(); }
+      if (!lockAns && !S.waitingFs && !S.frozen && S.curIdx === S.idx && $('#s-quiz').classList.contains('on') && !$('#o-module').classList.contains('on')){ clearInterval(tick); resumeModuleClock(); tick = setInterval(updTimer, 1000); updTimer(); }
       if (S.resumePending && !S.frozen){ S.resumePending = false; next(); }
     }
     save();
@@ -334,6 +362,10 @@ const Student = (() => {
   }
 
   function renderQ(submitted = false){
+    const currentModule = moduleForQuestion(S.idx);
+    if (S.moduleIndex !== currentModule){
+      S.moduleIndex = currentModule; S.moduleRemainingMs = moduleDurationMs(); S.moduleStartedAt = 0; S.moduleExpired = false;
+    }
     const p = S.paper[S.idx], q = QMAP[p.id];
     lockAns = submitted;
     $('#q-num').textContent = S.idx + 1;
@@ -359,31 +391,56 @@ const Student = (() => {
         selected?.setAttribute('aria-pressed', 'true');
       }
       document.querySelectorAll('.opt').forEach(b => { b.disabled = true; });
-      $('#q-sec').textContent = '–';
+      $('#q-sec').textContent = formatModuleTime(moduleTimeLeft());
     }
     if (S.curIdx !== S.idx || !S.curStart){ S.curIdx = S.idx; S.curStart = Date.now(); }   // keep the clock on resume
     renderModuleStrip();
     renderGrid();
     $('#q-prev').disabled = submitted || S.idx <= 0 || Math.floor(S.idx / CONFIG.questionCountPerModule) !== Math.floor((S.idx - 1) / CONFIG.questionCountPerModule);
-    save();
     clearInterval(tick);
     if (S.paused){ S.pauseAt = Math.max(S.pauseAt || 0, S.curStart); $('#o-pause').classList.add('on'); }
-    else if (!submitted){ tick = setInterval(updTimer, 100); updTimer(); }
+    else if (!submitted){ resumeModuleClock(); tick = setInterval(updTimer, 1000); updTimer(); }
+    save();
   }
 
   function updTimer(){
-    const total = S.settings.seconds * 1000, el = Date.now() - S.curStart, left = Math.max(0, total - el);
-    $('#q-sec').textContent = Math.ceil(left / 1000);
+    if (!S || S.finished || S.paused || S.frozen || lockAns) return;
+    const total = moduleDurationMs(), left = moduleTimeLeft();
+    $('#q-sec').textContent = formatModuleTime(left);
     $('#q-ring').style.strokeDashoffset = CIRC * (1 - left / total);
-    $('#q-timer').classList.toggle('low', left <= 5000);
-    $('#q-timer').classList.toggle('mid', left > 5000 && left <= total / 2);
-    if (left <= 0 && !lockAns){ $('#q-timeup').classList.add('on'); answer(S.sel, true); }   // a chosen-but-unsubmitted option still counts
+    $('#q-timer').classList.toggle('low', left <= 60000);
+    $('#q-timer').classList.toggle('mid', left > 60000 && left <= total / 2);
+    if (left <= 0) expireModule();
+  }
+
+  function expireModule(){
+    if (!S || S.finished || S.moduleExpired) return;
+    clearInterval(tick);
+    pauseModuleClock();
+    S.moduleRemainingMs = 0;
+    S.moduleExpired = true;
+    const first = moduleForQuestion(S.idx) * CONFIG.questionCountPerModule;
+    const last = Math.min(first + CONFIG.questionCountPerModule - 1, S.paper.length - 1);
+    const added = [];
+    for (let i = first; i <= last; i++){
+      if (S.answers.some(a => a.i === i)) continue;
+      const p = S.paper[i], selected = i === S.idx && S.sel >= 0;
+      const record = {i, qid: p.id, chosen: selected ? p.perm[S.sel] : -1,
+        ms: selected ? Math.max(0, Date.now() - S.curStart) : 0};
+      S.answers.push(record); added.push(record);
+    }
+    if (S.mode === 'live') added.forEach(a => Net.send({t: 'ans', code: S.code, usn: S.usn, i: a.i, qid: a.qid, chosen: a.chosen, ms: a.ms}));
+    S.idx = last; S.curIdx = -1; S.curStart = 0; S.sel = -1; lockAns = true;
+    save();
+    renderQ(true);
+    $('#q-timeup').classList.add('on');
+    showModuleReview(true);
   }
 
   function answer(k, timeout){
     if (lockAns || !S || S.finished) return;
     lockAns = true; clearInterval(tick);
-    const p = S.paper[S.idx], ms = Math.round(Math.min(Date.now() - S.curStart, S.settings.seconds * 1000));
+    const answerIndex = S.idx, p = S.paper[answerIndex], ms = Math.max(0, Date.now() - S.curStart);
     const chosen = k >= 0 ? p.perm[k] : -1;
     document.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (+b.dataset.k === k) b.classList.add('sel'); });
     $('#q-prev').disabled = true; $('#q-skip').disabled = true; $('#q-submit').disabled = true;
@@ -394,8 +451,8 @@ const Student = (() => {
     renderNav();
     if (S.mode === 'live') Net.send({t: 'ans', code: S.code, usn: S.usn, i: S.idx, qid: p.id, chosen, ms});
     setTimeout(() => {
-      if (S.finished) return;
-      if (isModuleEnd(S.idx)) showModuleReview();
+      if (S.finished || S.idx !== answerIndex) return;
+      if (isModuleEnd(answerIndex)) showModuleReview();
       else next();
     }, timeout ? 900 : 380);
   }
@@ -424,11 +481,16 @@ const Student = (() => {
   }
 
   let moduleReviewTimer = 0;
-  function showModuleReview(){
+  function showModuleReview(expired = false){
     if (!S || S.finished) return;
+    pauseModuleClock();
+    expired = expired || S.moduleExpired || moduleTimeLeft() <= 0;
+    S.moduleExpired = expired;
     const module = Math.floor(S.idx / CONFIG.questionCountPerModule) + 1;
-    $('#o-module-title').textContent = 'Module ' + module + ' submitted';
-    $('#o-module-msg').textContent = S.idx === S.paper.length - 1 ? 'All modules are complete.' : 'Continue to Module ' + (module + 1) + '.';
+    $('#o-module-title').textContent = expired ? 'Module ' + module + ' time is up' : 'Module ' + module + ' submitted';
+    $('#o-module-msg').textContent = expired ? 'Time expired. Any unanswered questions in this module have been recorded as unanswered.' : S.idx === S.paper.length - 1 ? 'All modules are complete.' : 'Continue to Module ' + (module + 1) + '.';
+    $('#o-module-undo').hidden = expired;
+    save();
     $('#o-module').classList.add('on');
     if (!moduleReviewBlocked()) $('#o-module-next').focus();
     let seconds = 4;
@@ -454,7 +516,7 @@ const Student = (() => {
   }
 
   function undoModuleLastAnswer(){
-    if (moduleReviewBlocked()) return;
+    if (moduleReviewBlocked() || S.moduleExpired) return;
     clearInterval(moduleReviewTimer);
     $('#o-module').classList.remove('on');
     S.answers = S.answers.filter(a => a.i !== S.idx);
@@ -523,6 +585,8 @@ const Student = (() => {
   /* more than maxLeaves → freeze: answers so far stay locked, current question is closed as unanswered */
   function freeze(){
     S.frozen = true;
+    pauseModuleClock();
+    clearInterval(tick);
     $('#o-warn').classList.remove('on');
     if (!lockAns) answer(-1, true); else clearInterval(tick);
     save();
@@ -557,6 +621,7 @@ const Student = (() => {
     updWarnbar(); save();
     if (S.resumePending && !S.paused){ S.resumePending = false; next(); }
     else if (S.needRender){ S.needRender = false; startWhenFull(); }
+    else if (!S.paused && !lockAns && !$('#o-module').classList.contains('on')){ resumeModuleClock(); clearInterval(tick); tick = setInterval(updTimer, 1000); updTimer(); }
   }
 
   function init(){
